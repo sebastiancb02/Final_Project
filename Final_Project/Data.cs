@@ -61,7 +61,7 @@ public class Data
         activity1.location = "Barcelona";
         activity1.participants.Add(listOfUsers[1]);
         activity1.activityIsExpired = false;
-        listOfUsers[0].trips[0].plannedActivities.Add(activity1);
+        listOfUsers[0].trips[0].listOfActivitiesPlannedByUser.Add(activity1);
 
         PlannedActivity activity2 = new PlannedActivity();
         activity2.creatorOfTheActivity = listOfUsers[1];
@@ -72,7 +72,7 @@ public class Data
         activity2.location = "Barcelona";
         activity2.participants.Add(listOfUsers[0]);
         activity2.activityIsExpired = false;
-        listOfUsers[1].trips[0].plannedActivities.Add(activity2);
+        listOfUsers[1].trips[0].listOfActivitiesPlannedByUser.Add(activity2);
         
         return listOfUsers;
     }

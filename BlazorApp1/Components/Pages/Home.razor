@@ -16,7 +16,7 @@ Joinable activities!
 
     foreach (var muTrip in mu.trips)
     {
-        foreach (var muActivity in muTrip.plannedActivities)
+        foreach (var muActivity in muTrip.listOfActivitiesPlannedByUser)
         {
             <p>@muActivity.title</p>
             <p>@muActivity.type</p>
@@ -73,7 +73,7 @@ Joinable activities!
 
     protected override void OnInitialized()
     {
-        var listOfUsers = Final_Project.Data.GetUsersWithTripsAndActivities();
+        var listOfUsers = Data.GetUsersWithTripsAndActivities();
         var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
         MatchedUsers = matches.First().Value;
     }
