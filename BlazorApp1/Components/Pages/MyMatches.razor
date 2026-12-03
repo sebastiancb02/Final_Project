@@ -19,7 +19,7 @@
     
     protected override void OnInitialized()
     {
-        List<User> listOfUsers = Data.GetUsers();
+        List<User> listOfUsers = Data.GetUsersWithTrips();
         
         var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
         MatchedUsers = matches.First().Value;
