@@ -49,7 +49,7 @@
 
     protected override void OnInitialized()
     {
-        List<User> listOfUsers = Data.GetUsers();
+        List<User> listOfUsers = Data.GetUsersWithTrips();
         currentUser = listOfUsers.FirstOrDefault(u => u.userId == 1);
     }
 }
