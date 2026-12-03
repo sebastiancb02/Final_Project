@@ -23,11 +23,15 @@
 </EditForm>    
 
 @code {
-    private PlannedActivity newActivityAddedByUser {get; set;} = new();
-    private List<PlannedActivity> plannedActivities; 
-
-    private void AddingActivity()
+    List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
+    User u => listOfUsers.First();
+    
+    public PlannedActivity newActivityAddedByUser {get; set;} = new();
+    public List<PlannedActivity> activitiesPlannedByUser; 
+    
+    public void AddingActivity()
     {
-        plannedActivities.Add(newActivityAddedByUser);
+        u.trips.listOfActivitiesPlannedByUser = activitiesPlannedByUser;
+        activitiesPlannedByUser.Add(newActivityAddedByUser);
     }                        
 }
