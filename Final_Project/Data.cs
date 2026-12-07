@@ -30,6 +30,7 @@ public class Data
         List<User> listOfUsers = Data.GetUsers();
         
         TripInfo trip1 = new TripInfo();
+        trip1.id = 0;
         trip1.country = "Spain";
         trip1.city = "Barcelona";
         trip1.startDate = new DateOnly(2027, 1, 1);
@@ -38,6 +39,7 @@ public class Data
         listOfUsers[0].trips.Add(trip1);
         
         TripInfo trip2 = new TripInfo();
+        trip2.id = 1;
         trip2.country = "Spain";
         trip2.city = "Barcelona";
         trip2.startDate = new DateOnly(2027, 1, 3);
