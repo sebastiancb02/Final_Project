@@ -8,6 +8,19 @@
 
     <div style="display: flex; flex-direction: column; gap: 8px; max-width: 350px;">
 	    
+        <InputSelect @bind-Value="u.trips[0].tripId">
+            <option value="0">-- Select a trip --</option>
+
+            @foreach (var uTrip in u.trips)
+            {   
+                <option value="@uTrip.tripId">
+                    @uTrip.city
+                    (@uTrip.startDate.ToShortDateString()
+                    - @uTrip.endDate.ToShortDateString())
+                </option>
+            }
+        </InputSelect>
+        
         <label>Title</label>
         <InputText @bind-Value="newActivityAddedByUser.title" />
 
