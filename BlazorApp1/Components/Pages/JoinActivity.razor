@@ -1,0 +1,42 @@
+@using Final_Project
+
+<h3>JoinActivity</h3>
+@foreach (var mu in MatchedUsers)
+{
+    <p>@mu.name</p>
+    <p>@mu.nationality</p>
+
+    foreach (var muTrip in mu.trips)
+    {
+        foreach (var muActivity in muTrip.listOfActivitiesPlannedByUser)
+        {
+            <p>@muActivity.title</p>
+            <p>@muActivity.type</p>
+            <p>@muActivity.description</p>
+            <p>@muActivity.date</p>
+            
+            <button @onclick="() => JoiningActivity(muActivity)">
+                Join activity
+            </button>               
+        }
+    }
+}
+
+@code {
+    List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
+    User u => listOfUsers.First();    
+    public PlannedActivity activityUserWantsToJoin { get; set; }
+    public List<User> MatchedUsers { get; set; } = new List<User>();
+    
+    public void JoiningActivity(PlannedActivity muActivity)
+    {
+        var listOfUsers = Data.GetUsersWithTripsAndActivities();
+        var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
+        MatchedUsers = matches.First().Value;
+        
+        activityUserWantsToJoin = muActivity;
+        
+        u.trips[0].listOfActivitiesParticipatedByUser.Add(activityUserWantsToJoin);
+        muActivity.participants.Add(u);
+    }
+}

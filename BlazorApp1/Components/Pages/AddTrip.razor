@@ -32,13 +32,14 @@
 
 
 @code {
+	List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
+	User u => listOfUsers.First();
 	private TripInfo newTripAddedByUser { get; set; } = new();
-
-	private List<TripInfo> trips { get; set; } = new();
 	
     private void AddingTrip()
     {
-	    trips.Add(newTripAddedByUser);
-	    //newTripAddedByUser = new TripInfo();
+	    u.trips.Add(newTripAddedByUser);
+	    if (newTripAddedByUser == null) return;
+	    newTripAddedByUser = new();
     }
 }

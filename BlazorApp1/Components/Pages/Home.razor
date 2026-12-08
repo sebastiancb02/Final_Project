@@ -9,23 +9,7 @@
 </div>
 
 Joinable activities!
-@foreach (var mu in MatchedUsers)
-{
-    <p>@mu.name</p>
-    <p>@mu.nationality</p>
-
-    foreach (var muTrip in mu.trips)
-    {
-        foreach (var muActivity in muTrip.listOfActivitiesPlannedByUser)
-        {
-            <p>@muActivity.title</p>
-            <p>@muActivity.type</p>
-            <p>@muActivity.description</p>
-            <p>@muActivity.date</p>
-        }
-    }
-}
-
+<JoinActivity />
 <AddActivity />
 
 @code {
@@ -68,14 +52,4 @@ Joinable activities!
             });
         }
     }
-
-    public List<User> MatchedUsers { get; set; }
-
-    protected override void OnInitialized()
-    {
-        var listOfUsers = Data.GetUsersWithTripsAndActivities();
-        var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
-        MatchedUsers = matches.First().Value;
-    }
-
 }
