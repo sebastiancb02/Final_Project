@@ -3,10 +3,50 @@
 
 <h3>MyActivities</h3>
 
+- Activities I have signed up for (First you have to make a JoinActivity component)
+<InputSelect @bind-Value="selectedTripId">
+    <option value="0">-- Select a trip --</option>
+    @foreach (var uTrip in u.trips)
+    {
+        <option value="@uTrip.tripId">
+            @uTrip.city
+        </option>
+    }    
+</InputSelect>
 
-- Activities I have signed up for
+@foreach (var activity in u.trips[0].listOfActivitiesParticipatedByUser) //incorrect!!!!!!!
+    {
+        <p>@activity.creatorOfTheActivity</p> 
+        <p>@activity.title</p> 
+        <p>@activity.description</p> 
+    }    
+
+- My own activities I've created (first select trip, then you can overview created activities)
+<InputSelect @bind-Value="selectedTripId">
+    <option value="0">-- Select a trip --</option>
+    
+    @foreach (var uTrip in u.trips)
+    {
+        <option value="@uTrip.tripId">
+            @uTrip.city
+        </option>
+    }    
+</InputSelect>
+
+ 
+
 - Recent Activities (past activities you participated in)
 
 @code {
- 
+    List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
+    User u => listOfUsers.First();
+    public List<User> MatchedUsers { get; set; }
+    int selectedTripId;
+
+    public void OnInitialized()
+    {
+        var trip = u.trips.FirstOrDefault(t => t.tripId == selectedTripId); 
+        var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
+        MatchedUsers = matches.First().Value;
+    }
 }
