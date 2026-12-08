@@ -8,7 +8,7 @@
 
     <div style="display: flex; flex-direction: column; gap: 8px; max-width: 350px;">
 	    
-        <InputSelect @bind-Value="u.trips[0].tripId">
+        <InputSelect @bind-Value="selectedTripId">
             <option value="0">-- Select a trip --</option>
 
             @foreach (var uTrip in u.trips)
@@ -38,13 +38,15 @@
 @code {
     List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
     User u => listOfUsers.First();
-    
+    int selectedTripId;
     public PlannedActivity newActivityAddedByUser {get; set;} = new();
-    public List<PlannedActivity> activitiesPlannedByUser; 
     
     public void AddingActivity()
     {
-        u.trips[0].listOfActivitiesPlannedByUser = activitiesPlannedByUser;
-        activitiesPlannedByUser.Add(newActivityAddedByUser);
+        var trip = u.trips.FirstOrDefault(t => t.tripId == selectedTripId);                                                                                                                              
+        if (trip == null) return; // no trip picked ("0")                                                                                                                                    
+                                                                                                                                                                                                           
+        trip.listOfActivitiesPlannedByUser.Add(newActivityAddedByUser);                                                                                                                                  
+        newActivityAddedByUser = new(); // clear the form for the next activity                                                                                                                    
     }                        
 }
