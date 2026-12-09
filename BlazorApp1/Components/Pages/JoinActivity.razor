@@ -17,7 +17,7 @@
             
             <button @onclick="() => JoiningActivity(muActivity)">
                 Join activity
-            </button>               
+            </button>
         }
     }
 }
@@ -28,15 +28,21 @@
     public PlannedActivity activityUserWantsToJoin { get; set; }
     public List<User> MatchedUsers { get; set; } = new List<User>();
     
+    protected override void OnInitialized()
+    {
+        var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
+        if (matches.TryGetValue(u.userId, out var usersForMe))
+        {
+            MatchedUsers = usersForMe;
+        }
+    }
+
     public void JoiningActivity(PlannedActivity muActivity)
     {
-        var listOfUsers = Data.GetUsersWithTripsAndActivities();
-        var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
-        MatchedUsers = matches.First().Value;
-        
         activityUserWantsToJoin = muActivity;
+        var trip = u.trips.FirstOrDefault();                                                                                                                              
         
-        u.trips[0].listOfActivitiesParticipatedByUser.Add(activityUserWantsToJoin);
+        trip.listOfActivitiesParticipatedByUser.Add(activityUserWantsToJoin);
         muActivity.participants.Add(u);
     }
 }
