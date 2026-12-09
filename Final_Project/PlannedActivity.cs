@@ -9,6 +9,8 @@ public class PlannedActivity
     public ActivityType type { get; set; }
     public DateOnly date { get; set; }
     public string location { get; set; }
+    public int lng { get; set;}
+    public int lat { get; set;}
     public List<User> participants { get; set; } = new List<User>();
     public bool activityIsExpired { get; set; }
 }
