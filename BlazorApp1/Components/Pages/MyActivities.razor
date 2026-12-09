@@ -3,9 +3,9 @@
 
 <h3>MyActivities</h3>
 
-- Activities I have signed up for (First you have to make a JoinActivity component)
+- Activities I have signed up for 
 <InputSelect @bind-Value="selectedTripId">
-    <option value="0">-- Select a trip --</option>
+    <option value="">-- Select a trip --</option>
     @foreach (var uTrip in u.trips)
     {
         <option value="@uTrip.tripId">
@@ -14,14 +14,26 @@
     }    
 </InputSelect>
 
-@foreach (var activity in u.trips[0].listOfActivitiesParticipatedByUser) //incorrect!!!!!!!
-    {
-        <p>@activity.creatorOfTheActivity</p> 
-        <p>@activity.title</p> 
-        <p>@activity.description</p> 
-    }    
+@if (selectedTripId.HasValue)
+{
+    var selectedTripToOverviewJoinedActivities = u.trips.FirstOrDefault(t => t.tripId == selectedTripId.Value);
 
-- My own activities I've created (first select trip, then you can overview created activities)
+    if (selectedTripToOverviewJoinedActivities != null)
+    {
+        <h3>Activities you've joined</h3>
+
+        @foreach (var muActivity in selectedTripToOverviewJoinedActivities.listOfActivitiesParticipatedByUser)
+        {
+            <div>
+                <p>@muActivity.creatorOfTheActivity</p>
+                <p>@muActivity.title</p>
+                <p>@muActivity.description</p>
+            </div>
+        }
+    }
+}
+
+- My own activities I've created 
 <InputSelect @bind-Value="selectedTripId">
     <option value="0">-- Select a trip --</option>
     
@@ -33,17 +45,32 @@
     }    
 </InputSelect>
 
- 
+@if (selectedTripId.HasValue)
+{
+    var selectedTripToOverviewCreatedActivities = u.trips.FirstOrDefault(t => t.tripId == selectedTripId.Value);
 
-- Recent Activities (past activities you participated in)
+    if (selectedTripToOverviewCreatedActivities != null)
+    {
+        <h3>Activities you've created</h3>
+
+        @foreach (var activity in selectedTripToOverviewCreatedActivities.listOfActivitiesPlannedByUser)
+        {
+            <div>
+                <p>@activity.title</p>
+                <p>@activity.description</p>
+            </div>
+        }
+    }
+}
 
 @code {
     List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
     User u => listOfUsers.First();
     public List<User> MatchedUsers { get; set; }
-    int selectedTripId;
+    private int? selectedTripId = null;
+    //int selectedTripId;
 
-    public void OnInitialized()
+    protected override void OnInitialized()
     {
         var trip = u.trips.FirstOrDefault(t => t.tripId == selectedTripId); 
         var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
