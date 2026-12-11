@@ -1,4 +1,5 @@
 @using Final_Project
+@inject DataService DataService
 
 <h3>JoinActivity</h3>
 @foreach (var mu in MatchedUsers)
@@ -23,6 +24,44 @@
 }
 
 @code {
+    private const int CurrentUserId = 1;
+
+    private User u;
+    private List<User> MatchedUsers = new();
+
+    protected override void OnInitialized()
+    {
+        // Get the current user from the shared service
+        u = DataService.GetUserById(CurrentUserId);
+
+        // Get all users from the shared service
+        var listOfUsers = DataService.Users;
+
+        // Find matching users
+        var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
+
+        if (matches.TryGetValue(u.userId, out var usersForMe))
+        {
+            MatchedUsers = usersForMe;
+        }
+    }
+
+    private void JoiningActivity(PlannedActivity muActivity)
+    {
+        // Find the current user's trip
+        var trip = u.trips.FirstOrDefault();
+
+        if (trip != null)
+        {
+            // Let DataService handle the joining process
+            DataService.JoinActivity(
+                u.userId,
+                trip.tripId,
+                muActivity);
+        }
+    }
+    
+    /*
     List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
     User u => listOfUsers.First();    
     public PlannedActivity activityUserWantsToJoin { get; set; }
@@ -45,4 +84,5 @@
         trip.listOfActivitiesParticipatedByUser.Add(activityUserWantsToJoin);
         muActivity.participants.Add(u);
     }
+    */
 }

@@ -1,5 +1,6 @@
 @page "/activities"
 @using Final_Project
+@inject DataService DataService
 
 <h3>MyActivities</h3>
 
@@ -34,7 +35,7 @@
 }
 
 - My own activities I've created 
-<InputSelect @bind-Value="selectedTripId">
+<InputSelect @bind-Value="selectedCreatedTripId">
     <option value="0">-- Select a trip --</option>
     
     @foreach (var uTrip in u.trips)
@@ -64,6 +65,17 @@
 }
 
 @code {
+    private User u;
+
+    private int? selectedTripId;
+    private int? selectedCreatedTripId;
+
+    protected override void OnInitialized()
+    {
+        u = DataService.Users.FirstOrDefault();
+    }
+    
+    /*
     List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
     User u => listOfUsers.First();
     public List<User> MatchedUsers { get; set; }
@@ -76,4 +88,5 @@
         var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
         MatchedUsers = matches.First().Value;
     }
+    */
 }
