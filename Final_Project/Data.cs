@@ -16,8 +16,8 @@ public class Data
         
         User user2 = new User();
         user2.userId = 2;
-        user2.name = "Sanna";
-        user2.dateOfBirth = new DateOnly(2001, 4, 5);
+        user2.name = "Linda";
+        user2.dateOfBirth = new DateOnly(1999, 4, 5);
         user2.gender = "female";
         user2.nationality = "Swedish";
         listOfUsers.Add(user2);
