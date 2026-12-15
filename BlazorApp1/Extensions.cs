@@ -12,6 +12,7 @@ public record GoogleMapsLoadConfig
 }
 
 public record GoogleMapCoordinate(double lat, double lng);
+//public record GoogleMapCoordinate(muActivity.lat, muActivity.lng);
 
 public record GoogleMapControls(
     bool? ZoomControl = true,
@@ -34,7 +35,10 @@ public record GoogleMapOptions(
 public record GoogleMapMarkerPin(string? Background, string? BorderColor, string? Glyph, string? GlyphColor, bool? IsGlyphIcon = false, double? Scale = 1.2);
 
 public record GoogleMapMarkerInfoWindow(string? Title = "", string? Content = "");
-
+/*
+public record GoogleMapMarkerInfoWindow(DateOnly? Date, User? CreatorOfTheActivity, 
+                                        string? Title, string? Description)
+*/
 public record GoogleMapMarkerInfo(
     GoogleMapMarkerInfoWindow? Info,
     GoogleMapCoordinate Position,
@@ -62,5 +66,15 @@ public static class Extensions
         IEnumerable<GoogleMapMarkerInfo> markers)
     {
         return jsRuntime.InvokeVoidAsync("TravelMapJs.addMarkersAsync", markers);
+    }
+    
+    public static ValueTask<GoogleMapCoordinate> GetUserLocationAsync(this IJSRuntime jsRuntime)
+    {
+        return jsRuntime.InvokeAsync<GoogleMapCoordinate>("TravelMapJs.getUserLocation");
+    }
+
+    public static ValueTask SetGoogleMapCenterAsync(this IJSRuntime jsRuntime, GoogleMapCoordinate center, int zoom = 12)
+    {
+        return jsRuntime.InvokeVoidAsync("TravelMapJs.setCenter", center, zoom);
     }
 }

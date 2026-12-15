@@ -54,6 +54,7 @@ export class TravelMapJs{
         markers.forEach(({info, position, clickable, pin}, i) =>
         {
             const {title, content} = info;
+            //const {date, creatorOfTheActivity, title, description} = info;
             const {background, borderColor, glyph, glyphColor, isGlyphIcon, scale} = pin;
             
             let icon;
@@ -88,7 +89,26 @@ export class TravelMapJs{
         });
         
     }
-    
+
+    static getUserLocation()
+    {
+        return new Promise((resolve, reject) => {
+            if (!navigator.geolocation) {
+                reject("Geolocation is not supported by this browser.");
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                err => reject(err.message)
+            );
+        });
+    }
+
+    static setCenter(center, zoom)
+    {
+        this.map.setCenter(center);
+        if (zoom) this.map.setZoom(zoom);
+    }
 }
 
 window.TravelMapJs = TravelMapJs;
