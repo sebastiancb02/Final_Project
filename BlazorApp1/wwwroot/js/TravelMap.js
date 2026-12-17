@@ -87,7 +87,6 @@ export class TravelMapJs{
                 infoWindow.open(marker.map, marker);
             });
         });
-        
     }
 
     static getUserLocation()

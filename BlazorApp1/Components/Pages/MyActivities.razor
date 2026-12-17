@@ -74,19 +74,4 @@
     {
         u = DataService.Users.FirstOrDefault();
     }
-    
-    /*
-    List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
-    User u => listOfUsers.First();
-    public List<User> MatchedUsers { get; set; }
-    private int? selectedTripId = null;
-    //int selectedTripId;
-
-    protected override void OnInitialized()
-    {
-        var trip = u.trips.FirstOrDefault(t => t.tripId == selectedTripId); 
-        var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
-        MatchedUsers = matches.First().Value;
-    }
-    */
 }

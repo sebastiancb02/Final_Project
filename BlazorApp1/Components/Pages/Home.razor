@@ -15,6 +15,9 @@ Joinable activities!
 @code {
 
     private string ElementId { get; set; } = "map";
+
+    public List<User> MatchedUsers { get; set; }
+    public List<PlannedActivity> ActivitiesInSameCity { get; set; } = new();
     
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -40,7 +43,7 @@ Joinable activities!
                     false
                 )
             ));
-            
+           
             try
             {
                 var location = await JSRuntime.GetUserLocationAsync();
@@ -52,26 +55,30 @@ Joinable activities!
                 // The map just stays on its default center.
             }
 
-            await JSRuntime.AddGoogleMapMarkersAsync(new GoogleMapMarkerInfo[]
+            List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
+            var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
+            MatchedUsers = matches.First().Value;
+            var markers = new List<GoogleMapMarkerInfo>();
+            
+            foreach (var mu in MatchedUsers)
             {
-                new(
-                    Info: new("Let's become seals", "Let's reject humanity and transform into seals awawawa"),
-                    Position: new(59.3294, 18.0686),
-                    Clickable: true,
-                    Pin: new("purple", "white", "N", "white", false, 1.5)
-                )
-                /*
-                new(
-                    muActivity.date
-                    muActivity.creatorOfTheActivity;
-                    muActivity.title;
-                    muActivity.description;
-                    Position: new(muActivity.lat, muActivity.lng)
-                    Clickable: true
-                    Pin: new (depends on the type of activity)
-                )
-                */
-            });
+                foreach (var muTrip in mu.trips)
+                {
+                    foreach (var muActivity in muTrip.listOfActivitiesPlannedByUser)
+                    {
+                        ActivitiesInSameCity.Add(muActivity);
+
+                        markers.Add(new GoogleMapMarkerInfo(
+                            Info: new GoogleMapMarkerInfoWindow(muActivity.title),
+                            Position: new GoogleMapCoordinate(muActivity.lat, muActivity.lng),
+                            Clickable: true,
+                            Pin: new("purple", "white", "A", "white", false, 1.5)  
+                        ));
+                    }
+                }
+            }
+
+            await JSRuntime.AddGoogleMapMarkersAsync(markers);
         }
     }
 }

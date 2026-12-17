@@ -20,7 +20,7 @@ public class PlannedActivity
     
     public PlannedActivity(int activityId, User creatorOfTheActivity,
         string title, string description, ActivityType type,
-        DateOnly date, string location, int lng, int lat,
+        DateOnly date, string location, double lng, double lat,
         bool activityIsExpired)
     {
         this.activityId = activityId;
