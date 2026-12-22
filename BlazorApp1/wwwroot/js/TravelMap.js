@@ -44,7 +44,7 @@ export class TravelMapJs{
             
     }
     
-    static async addMarkersAsync(markers)
+    static async addMarkersAsync(markers, dotNetRef)
     {
         const {InfoWindow} = await google.maps.importLibrary("maps");
         const {AdvancedMarkerElement, PinElement} = await google.maps.importLibrary("marker");
@@ -53,8 +53,7 @@ export class TravelMapJs{
         
         markers.forEach(({info, position, clickable, pin}, i) =>
         {
-            const {title, content} = info;
-            //const {date, creatorOfTheActivity, title, description} = info;
+            const {title, content, activityId} = info;
             const {background, borderColor, glyph, glyphColor, isGlyphIcon, scale} = pin;
             
             let icon;
@@ -78,6 +77,30 @@ export class TravelMapJs{
 
             if (!clickable) return;
 
+            const box = document.createElement("div");
+
+            const text = document.createElement("p");
+            text.textContent = content ?? "";   // plain text, so no sneaky HTML
+            box.appendChild(text);
+
+            if (activityId != null) {
+                const button = document.createElement("button");
+                button.textContent = "Join";
+                button.addEventListener("click", async () => {
+                    button.disabled = true;
+                    const joined = await dotNetRef.invokeMethodAsync("JoinActivityFromMap", activityId);
+                    button.textContent = joined ? "Joined ✓" : "Could not join";
+                });
+                box.appendChild(button);
+            }
+
+            marker.addListener("click", () => {
+                infoWindow.close();
+                infoWindow.setHeaderContent(marker.title);
+                infoWindow.setContent(box);
+                infoWindow.open(marker.map, marker);
+            
+            /*
             marker.addListener("click", ({domEvent,}) => {
                 const {target } = domEvent;
 
@@ -85,6 +108,7 @@ export class TravelMapJs{
                 infoWindow.setHeaderContent(marker.title);
                 infoWindow.setContent(content);
                 infoWindow.open(marker.map, marker);
+            */    
             });
         });
     }

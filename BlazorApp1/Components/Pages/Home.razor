@@ -1,6 +1,8 @@
 ﻿@page "/"
 @using Final_Project
 @inject IJSRuntime JSRuntime
+@inject DataService DataService
+@implements IDisposable
 
 <PageTitle>Home</PageTitle>
 
@@ -14,71 +16,85 @@ Joinable activities!
 
 @code {
 
+    private const int CurrentUserId = 1;
     private string ElementId { get; set; } = "map";
+    private DotNetObjectReference<Home>? dotNetRef;
 
-    public List<User> MatchedUsers { get; set; }
+    public List<User> MatchedUsers { get; set; } = new();
     public List<PlannedActivity> ActivitiesInSameCity { get; set; } = new();
-    
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (!firstRender) return;
+
+        await JSRuntime.ImportGoogleTravelMapJsAsync();
+        await JSRuntime.LoadGoogleMapsApiAsync(new GoogleMapsLoadConfig
         {
-            await JSRuntime.ImportGoogleTravelMapJsAsync();
-            await JSRuntime.LoadGoogleMapsApiAsync(new GoogleMapsLoadConfig
-            {
-                ApiKey = "AIzaSyAZaz-4oIekDAeUqMDTuKNKnI6Y-nfKfNk"
-            });
-            await JSRuntime.InitGoogleMapsApiAsync(new(
-                ElementId,
-                MapId: "4504f8b37365c3d0",
-                Center: new(0, 0),
-                Zoom: 8,
-                Controls: new(
-                    true,
-                    false,
-                    true,
-                    false,
-                    false,
-                    true,
-                    false
-                )
-            ));
-           
-            try
-            {
-                var location = await JSRuntime.GetUserLocationAsync();
-                await JSRuntime.SetGoogleMapCenterAsync(location);
-            }
-            catch (JSException)
-            {
-                // The user clicked "Block", or location isn't available.
-                // The map just stays on its default center.
-            }
+            ApiKey = "AIzaSyAZaz-4oIekDAeUqMDTuKNKnI6Y-nfKfNk"
+        });
+        await JSRuntime.InitGoogleMapsApiAsync(new(
+            ElementId,
+            MapId: "4504f8b37365c3d0",
+            Center: new(0, 0),
+            Zoom: 8,
+            Controls: new(true, false, true, false, false, true, false)
+        ));
 
-            List<User> listOfUsers = Data.GetUsersWithTripsAndActivities();
-            var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(listOfUsers);
-            MatchedUsers = matches.First().Value;
-            var markers = new List<GoogleMapMarkerInfo>();
-            
-            foreach (var mu in MatchedUsers)
+        try
+        {
+            var location = await JSRuntime.GetUserLocationAsync();
+            await JSRuntime.SetGoogleMapCenterAsync(location);
+        }
+        catch (JSException)
+        {
+            // Location blocked or unavailable
+        }
+
+        var matches = Logic.MatchUsersBothByLocationAndOverlappingDates(DataService.Users);
+        MatchedUsers = matches.TryGetValue(CurrentUserId, out var usersForMe)
+            ? usersForMe
+            : new List<User>();
+
+        var markers = new List<GoogleMapMarkerInfo>();
+
+        foreach (var mu in MatchedUsers)
+        {
+            foreach (var muTrip in mu.trips)
             {
-                foreach (var muTrip in mu.trips)
+                foreach (var muActivity in muTrip.listOfActivitiesPlannedByUser)
                 {
-                    foreach (var muActivity in muTrip.listOfActivitiesPlannedByUser)
-                    {
-                        ActivitiesInSameCity.Add(muActivity);
+                    ActivitiesInSameCity.Add(muActivity);
 
-                        markers.Add(new GoogleMapMarkerInfo(
-                            Info: new GoogleMapMarkerInfoWindow(muActivity.title),
-                            Position: new GoogleMapCoordinate(muActivity.lat, muActivity.lng),
-                            Clickable: true,
-                            Pin: new("purple", "white", "A", "white", false, 1.5)  
-                        ));
-                    }
+                    markers.Add(new GoogleMapMarkerInfo(
+                        Info: new GoogleMapMarkerInfoWindow(
+                            muActivity.title,
+                            muActivity.description,
+                            muActivity.activityId),
+                        Position: new GoogleMapCoordinate(muActivity.lat, muActivity.lng),
+                        Clickable: true,
+                        Pin: new("purple", "white", "A", "white", false, 1.5)
+                    ));
                 }
             }
-
-            await JSRuntime.AddGoogleMapMarkersAsync(markers);
         }
+
+        dotNetRef = DotNetObjectReference.Create(this);
+        await JSRuntime.AddGoogleMapMarkersAsync(markers, dotNetRef);
     }
+
+    [JSInvokable]
+    public bool JoinActivityFromMap(int activityId)
+    {
+        var activity = ActivitiesInSameCity.FirstOrDefault(a => a.activityId == activityId);
+        var user = DataService.GetUserById(CurrentUserId);
+        var trip = user?.trips.FirstOrDefault();
+
+        if (activity is null || user is null || trip is null) return false;
+
+        DataService.JoinActivity(user.userId, trip.tripId, activity);
+        StateHasChanged();
+        return true;
+    }
+
+    public void Dispose() => dotNetRef?.Dispose();
 }

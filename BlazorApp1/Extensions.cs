@@ -33,7 +33,7 @@ public record GoogleMapOptions(
 
 public record GoogleMapMarkerPin(string? Background, string? BorderColor, string? Glyph, string? GlyphColor, bool? IsGlyphIcon = false, double? Scale = 1.2);
 
-public record GoogleMapMarkerInfoWindow(string? Title = "", string? Content = "");
+public record GoogleMapMarkerInfoWindow(string? Title = "", string? Content = "", int? ActivityId = null);
 
 public record GoogleMapMarkerInfo(
     GoogleMapMarkerInfoWindow? Info,
@@ -58,11 +58,18 @@ public static class Extensions
         return jsRuntime.InvokeVoidAsync("TravelMapJs.initMapAsync", mapOptions);
     }
 
+    public static ValueTask AddGoogleMapMarkersAsync<T>(this IJSRuntime jsRuntime,
+        IEnumerable<GoogleMapMarkerInfo> markers, DotNetObjectReference<T> dotNetRef) where T : class
+    {
+        return jsRuntime.InvokeVoidAsync("TravelMapJs.addMarkersAsync", markers, dotNetRef);
+    }
+    /*
     public static ValueTask AddGoogleMapMarkersAsync(this IJSRuntime jsRuntime,
         IEnumerable<GoogleMapMarkerInfo> markers)
     {
         return jsRuntime.InvokeVoidAsync("TravelMapJs.addMarkersAsync", markers);
     }
+    */
     
     public static ValueTask<GoogleMapCoordinate> GetUserLocationAsync(this IJSRuntime jsRuntime)
     {
